@@ -6,11 +6,13 @@ Panel de ventas para restaurantes con datos ficticios. Permite revisar ventas po
 
 [Requisitos](docs/requisitos.md) · [Arquitectura y reglas de conciliación](docs/arquitectura.md) · [Historial de versiones](CHANGELOG.md)
 
+![Panel de ventas con indicadores, gráfica diaria y ranking de platos ficticios](docs/demo/resumen.png)
+
 ## Recorrido de demostración
 
 1. Abre el panel con la semana del 24 al 30 de noviembre de 2026. Cambia el canal a **A domicilio** y aplica el filtro.
 2. En el ranking, selecciona **Ingresos** y descarga el CSV. Se exportan los platos del informe filtrado en el orden seleccionado.
-3. Vuelve a **Todos los canales**, activa **Solo diferencias** y abre el pedido **#1543**. Su detalle explica una diferencia de $4.500 COP.
+3. Vuelve a **Todos los canales**, activa **Solo diferencias** y [abre el pedido **#1543**](docs/demo/conciliacion.png). Su detalle explica una diferencia de $4.500 COP.
 
 El panel usa pedidos de ejemplo y funciona contra su propia base PostgreSQL. Los importes se muestran en pesos colombianos y las fechas usan la hora de Colombia.
 

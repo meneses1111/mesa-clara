@@ -1,0 +1,61 @@
+name: Calidad de Mesa Clara
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: mesa
+          POSTGRES_PASSWORD: mesa-ci
+          POSTGRES_DB: mesa_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U mesa -d mesa_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias de Python
+        run: |
+          python -m pip install uv==0.13.13
+          uv sync --locked
+      - name: Configurar PostgreSQL para las pruebas
+        env:
+          POSTGRES_PORT: ${{ job.services.postgres.ports[5432] }}
+        run: echo "MESA_TEST_DSN=postgresql://mesa:mesa-ci@127.0.0.1:$POSTGRES_PORT/mesa_test" >> "$GITHUB_ENV"
+      - name: Verificar informes y exportación
+        run: |
+          uv run --locked ruff check
+          uv run --locked ruff format --check
+          uv run --locked pytest -q
+      - name: Compilar el panel
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Verificar filtros, conciliación y diseño móvil
+        working-directory: frontend
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
